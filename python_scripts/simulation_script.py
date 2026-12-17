@@ -7,7 +7,8 @@ from python_scripts.Logger import Logger
 from environments.utils.enums import  ActionType
 from helpers.cast import str2bool
 from environments import environment_map
-from helpers.simulation import sync, get_policy, in_degrees
+from helpers.simulation import sync, get_policy
+from helpers.cast import in_degrees
 
 
 def run_simulation(
