@@ -1,0 +1,6 @@
+outcome,count,fraction
+recovered_cleanly,1000,1.0
+recovered_with_training_envelope_violation,0,0.0
+not_recovered_by_horizon,0,0.0
+hard_failure,0,0.0
+evaluation_guard_reached,0,0.0

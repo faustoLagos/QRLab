@@ -1,0 +1,81 @@
+{
+  "summary": {
+    "total_trials": 1000,
+    "recovered_trials": 927,
+    "recovered_cleanly_trials": 861,
+    "recovered_with_envelope_violation_trials": 66,
+    "not_recovered_by_horizon_trials": 40,
+    "hard_failure_trials": 33,
+    "incomplete_trials": 0,
+    "recovery_rate": 0.927,
+    "recovery_ci_level": 0.95,
+    "recovery_ci_lower": 0.9091909744657494,
+    "recovery_ci_upper": 0.9415409737875866,
+    "training_envelope_violation_trials": 133,
+    "training_envelope_violation_rate": 0.133,
+    "recovered_median_settling_time_s": 5.24,
+    "recovered_p95_settling_time_s": 10.807999999999998,
+    "recovered_mean_terminal_rmse": 0.013370154490347614,
+    "recovered_median_terminal_rmse": 0.013203470206237109,
+    "recovered_p95_terminal_rmse": 0.016547371654968824,
+    "recovered_mean_whole_episode_rmse": 0.6074856699241082,
+    "recovered_median_whole_episode_rmse": 0.5487277434621254,
+    "recovered_p95_whole_episode_rmse": 1.2172181990544944,
+    "recovered_p95_maximum_position_error": 2.5862869787593783
+  },
+  "study_configuration": {
+    "study_type": "ic",
+    "policy_path": "results/save-Stage-6_d03b366-09.07.2026_11.34.38/best_model.zip",
+    "total_trials": 1000,
+    "maximum_steps_guard": 2005,
+    "base_seed": 12345,
+    "confidence_level": 0.95,
+    "episode_length_seconds": 20.0,
+    "control_frequency_hz": 100.0,
+    "physics_frequency_hz": 200.0,
+    "policy_deterministic": true,
+    "stage6_alignment": {
+      "environment_base": "Stage6Env",
+      "firmware_actuator_enabled": true,
+      "firmware_battery_voltage": 4.2,
+      "action_hover_rpm": 12924.443396657438,
+      "mass_scale_range": [
+        0.9,
+        1.1
+      ],
+      "inertia_scale_range": [
+        0.9,
+        1.1
+      ]
+    },
+    "randomize_initial_conditions": true,
+    "stage6_mass_inertia_dr_on_reset": false,
+    "recovery_criteria": {
+      "position_tolerance_m": 0.1,
+      "speed_tolerance_m_s": 0.2,
+      "attitude_tolerance_rad": 0.08726646259971647,
+      "attitude_tolerance_deg": 5.0,
+      "angular_speed_tolerance_rad_s": 0.3,
+      "dwell_time_s": 1.0,
+      "terminal_window_s": 1.0
+    },
+    "training_envelope": {
+      "logged_only": true,
+      "min_altitude_m": 0.1,
+      "max_position_error_m": 3.0,
+      "max_roll_pitch_deg": 14.999999999999998,
+      "max_speed_m_s": 2.0,
+      "max_angular_speed_rad_s": 2.0
+    },
+    "hard_failure_criteria": {
+      "terminate_on_ground_contact": true,
+      "hard_max_position_error_m": 20.0,
+      "non_finite_state_terminates": true
+    },
+    "rng_design": {
+      "trial_seed": "base_seed + trial_index",
+      "separate_dr_ic_noise_streams": true,
+      "paired_across_factor_class_studies": true
+    }
+  }
+}

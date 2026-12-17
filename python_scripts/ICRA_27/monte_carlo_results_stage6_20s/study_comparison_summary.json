@@ -1,0 +1,103 @@
+{
+  "studies": [
+    {
+      "study_type": "ic",
+      "total_trials": 1000,
+      "recovered_trials": 927,
+      "recovered_cleanly_trials": 861,
+      "recovered_with_envelope_violation_trials": 66,
+      "not_recovered_by_horizon_trials": 40,
+      "hard_failure_trials": 33,
+      "incomplete_trials": 0,
+      "recovery_rate": 0.927,
+      "recovery_ci_level": 0.95,
+      "recovery_ci_lower": 0.9091909744657494,
+      "recovery_ci_upper": 0.9415409737875866,
+      "training_envelope_violation_trials": 133,
+      "training_envelope_violation_rate": 0.133,
+      "recovered_median_settling_time_s": 5.24,
+      "recovered_p95_settling_time_s": 10.807999999999998,
+      "recovered_mean_terminal_rmse": 0.013370154490347614,
+      "recovered_median_terminal_rmse": 0.013203470206237109,
+      "recovered_p95_terminal_rmse": 0.016547371654968824,
+      "recovered_mean_whole_episode_rmse": 0.6074856699241082,
+      "recovered_median_whole_episode_rmse": 0.5487277434621254,
+      "recovered_p95_whole_episode_rmse": 1.2172181990544944,
+      "recovered_p95_maximum_position_error": 2.5862869787593783
+    },
+    {
+      "study_type": "dr",
+      "total_trials": 1000,
+      "recovered_trials": 1000,
+      "recovered_cleanly_trials": 1000,
+      "recovered_with_envelope_violation_trials": 0,
+      "not_recovered_by_horizon_trials": 0,
+      "hard_failure_trials": 0,
+      "incomplete_trials": 0,
+      "recovery_rate": 1.0,
+      "recovery_ci_level": 0.95,
+      "recovery_ci_lower": 0.996173241514445,
+      "recovery_ci_upper": 1.0,
+      "training_envelope_violation_trials": 0,
+      "training_envelope_violation_rate": 0.0,
+      "recovered_median_settling_time_s": 0.0,
+      "recovered_p95_settling_time_s": 0.0,
+      "recovered_mean_terminal_rmse": 0.017250565501177668,
+      "recovered_median_terminal_rmse": 0.016978382785234142,
+      "recovered_p95_terminal_rmse": 0.02695713338711351,
+      "recovered_mean_whole_episode_rmse": 0.0168988653157717,
+      "recovered_median_whole_episode_rmse": 0.016556028747768084,
+      "recovered_p95_whole_episode_rmse": 0.026879108452043967,
+      "recovered_p95_maximum_position_error": 0.03440710544657958
+    },
+    {
+      "study_type": "combined",
+      "total_trials": 1000,
+      "recovered_trials": 929,
+      "recovered_cleanly_trials": 867,
+      "recovered_with_envelope_violation_trials": 62,
+      "not_recovered_by_horizon_trials": 41,
+      "hard_failure_trials": 30,
+      "incomplete_trials": 0,
+      "recovery_rate": 0.929,
+      "recovery_ci_level": 0.95,
+      "recovery_ci_lower": 0.9113863365698452,
+      "recovery_ci_upper": 0.9433303046495486,
+      "training_envelope_violation_trials": 128,
+      "training_envelope_violation_rate": 0.128,
+      "recovered_median_settling_time_s": 5.31,
+      "recovered_p95_settling_time_s": 10.879999999999987,
+      "recovered_mean_terminal_rmse": 0.017298776567266607,
+      "recovered_median_terminal_rmse": 0.01697649781482579,
+      "recovered_p95_terminal_rmse": 0.027053035268410814,
+      "recovered_mean_whole_episode_rmse": 0.608982158784712,
+      "recovered_median_whole_episode_rmse": 0.5517247235828332,
+      "recovered_p95_whole_episode_rmse": 1.2606665666932955,
+      "recovered_p95_maximum_position_error": 2.5970905790465264
+    }
+  ],
+  "shared_configuration": {
+    "policy_path": "results/save-Stage-6_d03b366-09.07.2026_11.34.38/best_model.zip",
+    "total_trials_per_study": 1000,
+    "base_seed": 12345,
+    "confidence_level": 0.95,
+    "episode_length_seconds": 20.0,
+    "recovery_criteria": {
+      "position_tolerance_m": 0.1,
+      "speed_tolerance_m_s": 0.2,
+      "attitude_tolerance_rad": 0.08726646259971647,
+      "attitude_tolerance_deg": 5.0,
+      "angular_speed_tolerance_rad_s": 0.3,
+      "dwell_time_s": 1.0,
+      "terminal_window_s": 1.0
+    },
+    "stage6_mass_scale_range": [
+      0.9,
+      1.1
+    ],
+    "stage6_inertia_scale_range": [
+      0.9,
+      1.1
+    ]
+  }
+}

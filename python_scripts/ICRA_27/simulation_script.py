@@ -217,7 +217,7 @@ if __name__ == '__main__':
     parser.add_argument('--policy_path', help='The path to a zip file containing the trained policy')
     parser.add_argument('--model', help='The zip file containing the trained policy')
     parser.add_argument('--algorithm', default='ppo', help='The algorithm used for training')
-    parser.add_argument('--test_env', default='CLStage1Sim2Real', type=str,help='The name of the environment to learn, registered with gym_pybullet_drones')
+    parser.add_argument('--test_env', default='CLStage1Sim2Real', type=str,help='The name of the environment to learn')
     parser.add_argument('--simulation-length', default=20, type=int, help='The length of the simulation in seconds')
     parser.add_argument('--reset', default=False, type=str2bool, help="If you want to reset the environment, every time that the drone achieve the target position")
     parser.add_argument('--save', default=False, type=str2bool, help='Allow to save the trained data using csv and npy files')

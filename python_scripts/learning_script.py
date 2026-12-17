@@ -179,7 +179,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description="Single agent RL learning")
     parser.add_argument(
         '--env_name',
-        help='The name of the environment to learn, registered with gym_pybullet_drones'
+        help='The name of the environment to learn'
     )
     parser.add_argument(
         '--algorithm',

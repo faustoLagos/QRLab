@@ -154,7 +154,7 @@ if __name__ == '__main__':
         '--test_env',
         default='ICRA27Env',
         type=str,
-        help='The name of the environment to learn, registered with gym_pybullet_drones'
+        help='The name of the environment to learn'
         )
     parser.add_argument('--simulation-length', default=20, type=int, help='The length of the simulation in seconds')
     parser.add_argument(
