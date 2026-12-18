@@ -210,7 +210,7 @@ if __name__ == '__main__':
     parser.add_argument('--algorithm', default='ppo', help='The algorithm used for training')
     parser.add_argument(
         '--test_env',
-        default='ICRA27Env',
+        default='RecoveryEnv',
         type=str,
         help='The name of the environment to learn'
         )
