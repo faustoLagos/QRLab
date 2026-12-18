@@ -1,5 +1,4 @@
 import numpy as np
-import pybullet as p
 from gymnasium import spaces
 from collections import deque
 
@@ -73,31 +72,29 @@ def simulate_firmware_actuator_path(
     capped_pwm = cap_firmware_pwm_coupled(compensated_pwm)
     return convert_firmware_pwm_to_effective_rpm(capped_pwm)
 
+
 class BaseRLAviary(BaseAviary):
     """Base single and multi-agent environment class for reinforcement learning."""
 
-    ################################################################################
-
     def __init__(self,
-                 drone_model: DroneModel=DroneModel.CF2X,
-                 num_drones: int=1,
-                 neighbourhood_radius: float=np.inf,
+                 drone_model: DroneModel = DroneModel.CF2X,
+                 num_drones: int = 1,
+                 neighbourhood_radius: float = np.inf,
                  initial_xyzs=None,
                  initial_rpys=None,
-                 physics: Physics=Physics.PYB,
+                 physics: Physics = Physics.PYB,
                  pyb_freq: int = 240,
                  ctrl_freq: int = 240,
                  gui=False,
-                 record=False,
-                 act: ActionType=ActionType.RPM,
-                 firmware_actuator: bool=False,
-                 firmware_battery_voltage: float=FIRMWARE_NOMINAL_BATTERY_VOLTAGE,
+                 act: ActionType = ActionType.RPM,
+                 firmware_actuator: bool = False,
+                 firmware_battery_voltage: float = FIRMWARE_NOMINAL_BATTERY_VOLTAGE,
                  ):
         """Initialization of a generic single and multi-agent RL environment.
 
         Attributes `vision_attributes` and `dynamics_attributes` are selected
-        based on the choice of `obs` and `act`; `obstacles` is set to True 
-        and overridden with landmarks for vision applications; 
+        based on the choice of `obs` and `act`; `obstacles` is set to True
+        and overridden with landmarks for vision applications;
         `user_debug_gui` is set to False for performance.
 
         Parameters
@@ -120,18 +117,15 @@ class BaseRLAviary(BaseAviary):
             The frequency at which the environment steps.
         gui : bool, optional
             Whether to use PyBullet's GUI.
-        record : bool, optional
-            Whether to save a video of the simulation.
         obs : ObservationType, optional
             The type of observation space (kinematic information or vision)
         act : ActionType, optional
             The normalized motor action representation.
 
         """
-        #### Create a buffer for the last .5 sec of actions ########
         self.ACTION_BUFFER_SIZE = int(ctrl_freq//2)
         self.action_buffer = deque(maxlen=self.ACTION_BUFFER_SIZE)
-        ####
+
         self.ACT_TYPE = act
         self.FIRMWARE_ACTUATOR = firmware_actuator
         self.FIRMWARE_BATTERY_VOLTAGE = float(firmware_battery_voltage)
@@ -145,17 +139,13 @@ class BaseRLAviary(BaseAviary):
                          pyb_freq=pyb_freq,
                          ctrl_freq=ctrl_freq,
                          gui=gui,
-                         record=record,
-                         user_debug_gui=False, # Remove of RPM sliders from all single agent learning aviaries
+                         user_debug_gui=False,
                          )
-        #### Fixed action normalization reference ##################
         self.ACTION_HOVER_RPM = calculate_hover_rpm(
             gravity_acceleration=RPM_ACTION_REFERENCE_GRAVITY,
             mass=float(self.M),
             thrust_coefficient=float(self.KF),
         )
-
-    ################################################################################
 
     def _actionSpace(self):
         """Returns the normalized motor action space."""
@@ -207,7 +197,7 @@ class BaseRLAviary(BaseAviary):
                           ):
         """Converts normalized motor actions into plant RPMs."""
         self.action_buffer.append(action)
-        rpm = np.zeros((self.NUM_DRONES,4))
+        rpm = np.zeros((self.NUM_DRONES, 4))
 
         for drone_id, target in enumerate(action):
             if self.ACT_TYPE == ActionType.RPM:

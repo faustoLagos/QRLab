@@ -136,7 +136,7 @@ def run_simulation(
         initial_rpys=INIT_RPYS,
         gui=gui,
         action_space=ActionType('rpm'),
-        record=record_video)
+    )
 
     logger = Logger(
         logging_freq_hz=int(test_env.CTRL_FREQ),

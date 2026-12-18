@@ -16,10 +16,9 @@ from __future__ import annotations
 
 import argparse
 import json
-from dataclasses import asdict
 from math import ceil
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Sequence
+from typing import Any, Dict, List, Sequence
 
 import numpy as np
 import pandas as pd
@@ -99,7 +98,6 @@ def initialize_evaluation_environment(
 
     return MonteCarloEnv(
         gui=False,
-        record=False,
         dr_on_reset=mode["dr_on_reset"],
         randomize_initial_conditions=mode["randomize_initial_conditions"],
         episode_length_seconds=episode_length_seconds,

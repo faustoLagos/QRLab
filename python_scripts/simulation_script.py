@@ -4,11 +4,21 @@ import time
 import numpy as np
 from stable_baselines3 import PPO, SAC, DDPG, TD3
 from python_scripts.Logger import Logger
-from environments.utils.enums import  ActionType
-from helpers.cast import str2bool
+from environments.utils.enums import ActionType
+from helpers.cast import str2bool, in_degrees
 from environments import environment_map
+from contextlib import nullcontext
 from helpers.simulation import sync, get_policy
-from helpers.cast import in_degrees
+from helpers.video_recording import (
+    VideoRecordingConfig,
+    validate_video_config,
+    create_video_path,
+    create_camera_matrices,
+    is_video_frame_due,
+    capture_video_frame,
+    open_video_stream,
+    write_video_frame
+)
 
 
 def run_simulation(
@@ -23,7 +33,8 @@ def run_simulation(
         save=False,
         plot=False,
         debug=False,
-        comment=""
+        comment="",
+        video_config: VideoRecordingConfig | None = None
 ):
     """
     Runs a simulation using the provided environment, policy, and specified parameters.
@@ -71,7 +82,7 @@ def run_simulation(
         initial_rpys=np.array([[0.0, 0.0, 0.0]]),
         gui=gui,
         action_space=ActionType('rpm'),
-        record=record_video)
+    )
 
     logger = Logger(
         logging_freq_hz=int(test_env.CTRL_FREQ),
@@ -80,60 +91,107 @@ def run_simulation(
         colab=False
     )
 
-    obs, info = test_env.reset()
+    video_config = (video_config if video_config is not None else VideoRecordingConfig())
 
-    simulation_seconds = simulation_length * test_env.CTRL_FREQ
+    video_context = nullcontext(None)
+    video_path = None
 
-    start = time.time()
+    if record_video:
+        validate_video_config(config=video_config, control_frequency=test_env.CTRL_FREQ)
 
-    for i in range(simulation_seconds):
-        obs[0][0] += 0.04
-        obs[0][1] -= 0.04
-        clipped_actions, _states = policy.predict(obs, deterministic=True)
+        video_path = create_video_path(policy_path)
 
-        obs, reward, terminated, truncated, info = test_env.step(clipped_actions)
+        video_context = open_video_stream(output_path=video_path, config=video_config)
 
-        clipped_rpm = test_env._getDroneStateVector(0)[16:20].squeeze()
-        quaternion = test_env._getDroneStateVector(0)[3:7]
-        obs2 = obs.squeeze()
+    try:
+        obs, info = test_env.reset()
 
-        if debug:
-            print(f"""
-            #################################################################
-            Observations:
-            Position: {obs[0][0:3]}
-            Orientation: {in_degrees(obs[0][3:6])}
-            Linear Velocity: {obs[0][6:9]}
-            Angular Velocity: {obs[0][9:12]}
-            -----------------------------------------------------------------
-            Raw Actions Clipped: type {type(clipped_actions)} value {clipped_actions}
-            Raw RPM Clipped: {clipped_rpm}
-            Terminated: {terminated}
-            Truncated: {truncated}
-            -----------------------------------------------------------------
-            Policy Architecture: {policy.policy}
-            #################################################################
-            """)
+        simulation_seconds = simulation_length * test_env.CTRL_FREQ
 
-        logger.log(
-            drone=0,
-            timestamp=i / test_env.CTRL_FREQ,
-            state=np.hstack([obs2[0:3],
-                             quaternion,
-                             obs2[3:12],
-                             clipped_rpm
-                             ]),
-            reward=reward,
-            control=np.zeros(12)
-        )
+        physics_client_id = test_env.getPyBulletClient()
 
-        test_env.render()
-        print(terminated)
-        sync(i, start, test_env.CTRL_TIMESTEP)
-        if reset and terminated:
-            obs, info = test_env.reset(seed=42, options={})
+        if record_video:
+            view_matrix, projection_matrix = (
+                create_camera_matrices(
+                    physics_client_id=physics_client_id,
+                    config=video_config
+                )
+            )
 
-    test_env.close()
+        with video_context as video_stream:
+
+            start = time.time()
+
+            for i in range(simulation_seconds):
+
+                if (
+                    video_stream is not None
+                    and is_video_frame_due(
+                        step_index=i,
+                        control_frequency=test_env.CTRL_FREQ,
+                        video_fps=video_config.fps
+                    )
+                ):
+                    frame = capture_video_frame(
+                        physics_client_id=physics_client_id,
+                        config=video_config,
+                        view_matrix=view_matrix,
+                        projection_matrix=projection_matrix
+                    )
+
+                    write_video_frame(video_stream=video_stream, frame=frame)
+
+                obs[0][0] += 0.04
+                obs[0][1] -= 0.04
+                clipped_actions, _states = policy.predict(obs, deterministic=True)
+
+                obs, reward, terminated, truncated, info = test_env.step(clipped_actions)
+
+                clipped_rpm = test_env._getDroneStateVector(0)[16:20].squeeze()
+                quaternion = test_env._getDroneStateVector(0)[3:7]
+                obs2 = obs.squeeze()
+
+                if debug:
+                    print(f"""
+#################################################################
+Observations:
+Position: {obs[0][0:3]}
+Orientation: {in_degrees(obs[0][3:6])}
+Linear Velocity: {obs[0][6:9]}
+Angular Velocity: {obs[0][9:12]}
+-----------------------------------------------------------------
+Raw Actions Clipped: type {type(clipped_actions)} value {clipped_actions}
+Raw RPM Clipped: {clipped_rpm}
+Terminated: {terminated}
+Truncated: {truncated}
+-----------------------------------------------------------------
+Policy Architecture: {policy.policy}
+#################################################################
+""")
+
+                    logger.log(
+                        drone=0,
+                        timestamp=i / test_env.CTRL_FREQ,
+                        state=np.hstack([obs2[0:3],
+                                         quaternion,
+                                         obs2[3:12],
+                                         clipped_rpm
+                                         ]),
+                        reward=reward,
+                        control=np.zeros(12)
+                        )
+
+                    test_env.render()
+                    print(terminated)
+                    sync(i, start, test_env.CTRL_TIMESTEP)
+                    if reset and terminated:
+                        obs, info = test_env.reset(seed=42, options={})
+
+    finally:
+        test_env.close()
+
+    if video_path is not None:
+        print(f"Video saved to: {video_path}")
 
     if plot:
         logger.plot_position_and_orientation()
@@ -175,7 +233,29 @@ if __name__ == '__main__':
     parser.add_argument('--debug', default=False, type=str2bool, help="Prints debug information")
     parser.add_argument('--record-video', default=False, type=str2bool, help="Record simulation video")
 
+    video_group = parser.add_argument_group("Video recording configuration")
+
+    video_group.add_argument("--video-width", type=int, default=1920)
+    video_group.add_argument("--video-height", type=int, default=1080)
+    video_group.add_argument("--video-fps", type=int, default=30)
+    video_group.add_argument("--camera-distance", type=float, default=2.0)
+    video_group.add_argument("--camera-yaw", type=float, default=-30)
+    video_group.add_argument("--camera_pitch", type=float, default=-20)
+    video_group.add_argument("--camera_target", nargs=3, type=float, default=(0.0, 0.0, 0.5), metavar=("X", "Y", "Z"))
+    video_group.add_argument("--camera_fov", type=float, default=60.0)
+
     args = parser.parse_args()
+
+    video_config = VideoRecordingConfig(
+        width=args.video_width,
+        height=args.video_height,
+        fps=args.video_fps,
+        camera_distance=args.camera_distance,
+        camera_yaw=args.camera_yaw,
+        camera_pitch=args.camera_pitch,
+        camera_target=tuple(args.camera_target),
+        field_of_view=args.camera_fov
+    )
 
     environment_class = environment_map.get(args.test_env)
     if environment_class is None:
@@ -193,5 +273,6 @@ if __name__ == '__main__':
         save=args.save,
         comment=args.comment,
         plot=args.plot,
-        debug=args.debug
+        debug=args.debug,
+        video_config=video_config
     )
