@@ -21,6 +21,21 @@ from helpers.video_recording import (
 )
 
 
+def quat_xyzw_conjugate(q: np.ndarray) -> np.ndarray:
+    x, y, z, w = np.asarray(q, dtype=np.float64).reshape(4)
+    return  np.array([-x, -y, -z, w], dtype=np.float64)
+
+
+def rotate_vector_by_quaternion(v: np.ndarray, q: np.ndarray) -> np.ndarray:
+    u = q[0:3]
+    s = q[3]
+
+    uv = np.cross(u, v)
+    uuv = np.cross(u, uv)
+
+    return v + 2.0 * (s * uv + uuv)
+
+
 def run_simulation(
         test_env,
         policy_path,
@@ -138,15 +153,17 @@ def run_simulation(
 
                     write_video_frame(video_stream=video_stream, frame=frame, config=video_config)
 
-                obs[0][0] += 0.04
-                obs[0][1] -= 0.04
                 clipped_actions, _states = policy.predict(obs, deterministic=True)
 
                 obs, reward, terminated, truncated, info = test_env.step(clipped_actions)
 
-                clipped_rpm = test_env._getDroneStateVector(0)[16:20].squeeze()
-                quaternion = test_env._getDroneStateVector(0)[3:7]
-                obs2 = obs.squeeze()
+                state = test_env._getDroneStateVector(0)
+                position = state[0:3]
+                quaternion = state[3:7]
+                rpy = state[7:10]
+                linear_velocity = state[10:13]
+                angular_velocity = rotate_vector_by_quaternion(state[13:16], quat_xyzw_conjugate(quaternion))
+                clipped_rpm = state[16:20].squeeze()
 
                 if debug:
                     print(f"""
@@ -169,10 +186,12 @@ Policy Architecture: {policy.policy}
                 logger.log(
                     drone=0,
                     timestamp=i / test_env.CTRL_FREQ,
-                    state=np.hstack([obs2[0:3],
-                                    quaternion,
-                                    obs2[3:12],
-                                    clipped_rpm
+                    state=np.hstack([position,
+                                     quaternion,
+                                     rpy,
+                                     linear_velocity,
+                                     angular_velocity,
+                                     clipped_rpm
                     ]),
                     reward=reward,
                     control=np.zeros(12)

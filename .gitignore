@@ -27,3 +27,17 @@ dist/
 
 # Temporary files
 *.tmp
+
+# Generated simulation and training results
+/results/
+
+# Generated Crazyflie firmware policies
+/python_scripts/crazyflie_firmware_nn_compute/exported_policies/
+
+# Generated TensorBoard logs
+/tensorboard_logs/
+/runs/
+
+# Optimization study databases
+*.db
+*.sqlite3
