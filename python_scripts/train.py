@@ -8,7 +8,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Single Agent learning')
     parser.add_argument(
         '--environment',
-        default='EjcCLStage1',
+        default='RecoveryEnv',
         type=str,
         help='An imported environment'
     )

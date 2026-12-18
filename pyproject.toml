@@ -29,10 +29,14 @@ optimization = [
     "optuna>=4,<5"
 ]
 
-analysis = [
+appearance = [
     "rich>=13",
     "textual>=0.80",
     "aquarel",
+]
+
+firmware = [
+    "rich>=13"
 ]
 
 [tool.setuptools.packages.find]
@@ -41,11 +45,23 @@ include = [
     "environments",
     "environments.*",
     "helpers",
+    "helpers.*",
     "python_scripts",
+    "python_scripts.*"
 ]
+namespaces = false
 
 [tool.setuptools.package-data]
 environments = [
     "assets/*.urdf",
     "assets/*.dae"
+]
+
+"python_scripts.easy_plots" = [
+    "*.json",
+    "matplotlibrc"
+]
+
+"python_scripts.easy_plots.examples" = [
+    "data/*.csv",
 ]

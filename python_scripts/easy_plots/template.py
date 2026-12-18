@@ -3,6 +3,7 @@
 import os
 from aquarel import load_theme
 from easy_plots import multiple_axes_2d, GENERAL_PATH
+from python_scripts.easy_plots.easy_plots imoprt (multiple_axes_2d, GENERAL_PATH)
 
 if __name__ == '__main__':
     GENERAL_PATH.path = os.path.dirname(

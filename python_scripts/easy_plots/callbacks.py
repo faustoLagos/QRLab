@@ -1,6 +1,6 @@
 import matplotlib.pyplot as plt
 import numpy as np
-from utils import euler_to_rotation_matrix
+from python_scripts.easy_plots.utils import euler_to_rotation_matrix
 
 
 def add_vertical_lines(axes: plt.Axes, x_positions: list, y_min: float = 0, y_max: float = 1, label: str = '') -> None:

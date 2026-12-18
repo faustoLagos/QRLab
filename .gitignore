@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Virtual Environments
+.venv/
+venv/
+
+# Python distribution
+build/
+dist/
+
+# Testing and development
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+
+# IDE configuration
+.idea/
+.vscode/
+
+# Compiled C artifacts
+*.o
+*.so
+
+# Temporary files
+*.tmp
