@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import BinaryIO, Iterator
+from tempfile import TemporaryFile
 
 import numpy as np
 import pybullet as p
@@ -50,7 +51,7 @@ def create_video_path(output_directory: str | Path) -> Path:
     output_directory = Path(output_directory)
     output_directory.mkdir(parents=True, exist_ok=True)
 
-    timestamp = datetime.now().srtftime("%Y%m%d_%H%M%S_%f")
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
 
     return output_directory / f"simulation_{timestamp}.mp4"
 
@@ -102,13 +103,22 @@ def capture_video_frame(
         viewMatrix=view_matrix,
         projectionMatrix=projection_matrix,
         shadow=1,
-        render=p.ER_TINY_RENDERER,
+        renderer=p.ER_TINY_RENDERER,
         physicsClientId=physics_client_id
     )
 
     rgba_image = np.asarray(rgba, dtype=np.uint8).reshape(height, width, 4)
 
     return np.ascontiguousarray(rgba_image[:, :, :3])
+
+def read_encoder_error(error_log: BinaryIO, return_code: int) -> str:
+    error_log.seek(0)
+    error_message = error_log.read().decode("utf-8", errors="replace").strip()
+
+    return(
+        f"FFmpeg failed with exit code {return_code}, \n"
+        f"{error_message or 'No diagnostic information available.'}"
+    )
 
 
 @contextmanager
@@ -122,50 +132,58 @@ def open_video_stream(output_path: Path, config: VideoRecordingConfig) -> Iterat
     command = [
         ffmpeg_executable,
         "-hide_banner",
-        "-loglevel",
-        "error",
+        "-loglevel", "error",
         "-nostdin",
         "-n",
-        "-f",
-        "rawvideo",
-        "-pixel_format",
-        "rgba24",
-        "-video_size",
-        f"{config.width}x{config.height}",
-        "-framerate",
-        str(config.fps),
-        "-i",
-        "pipe:0",
+        "-f", "rawvideo",
+        "-pixel_format", "rgb24",
+        "-video_size", f"{config.width}x{config.height}",
+        "-framerate", str(config.fps),
+        "-i", "pipe:0",
         "-an",
-        "-c:v",
-        "libx264",
-        "-preset",
-        "18",
-        "-pix_fmt",
-        "yuv420p",
-        "movflags",
-        "+faststart",
+        "-c:v", "libx264",
+        "-preset", "fast",
+        "-crf", "18",
+        "-pix_fmt", "yuv420p",
+        "-movflags", "+faststart",
         str(output_path)
     ]
 
-    encoder = subprocess.Popen(command, stdin=subprocess.PIPE)
+    with TemporaryFile(mode="w+b") as error_log:
+        encoder = subprocess.Popen(command, stdin=subprocess.PIPE, stderr=error_log)
 
-    assert encoder.stdin is not None
+        assert encoder.stdin is not None
 
-    try:
-        yield encoder.stdin
-    except BaseException:
-        if encoder.poll() is None:
-            encoder.kill()
-        raise
-    finally:
-        with suppress(BrokenPipeError):
+        try:
+            yield encoder.stdin
             encoder.stdin.close()
+        except BrokenPipeError as error:
+            with suppress(BrokenPipeError):
+                encoder.stdin.close()
+            return_code = encoder.wait()
+            raise RuntimeError(read_encoder_error(error_log, return_code)) from error
+        except BaseException:
+            if encoder.poll() is None:
+                encoder.kill()
+            with suppress(BrokenPipeError):
+                encoder.stdin.close()
+            encoder.wait()
+            raise
         return_code = encoder.wait()
 
-    if return_code != 0:
-        raise RuntimeError(f"FFmpeg failed with exit code {return_code}")
+        if return_code != 0:
+            raise RuntimeError(read_encoder_error(error_log, return_code))
 
+def write_video_frame(video_stream: BinaryIO, frame: np.ndarray, config: VideoRecordingConfig) -> None:
+    expected_shape = (config.height, config.width, 3)
 
-def write_video_frame(video_stream: BinaryIO, frame: np.ndarray) -> None:
+    if frame.shape != expected_shape:
+        raise ValueError(
+            f"Invalid video frame shape: {frame.shpae}. "
+            f"Expected: {expected_shape}."
+        )
+
+    if frame.dtype != np.uint8:
+        raise ValueError(f"Invalid video frame dtype: {frame.dtype}.")
+
     video_stream.write(frame.tobytes())
