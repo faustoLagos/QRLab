@@ -1,7 +1,7 @@
 from environments.BaseAviary import BaseAviary
 from environments.BaseRLAviary import BaseRLAviary
-from environments.icra27env import ICRA27Env
+from environments.recoveryenv import RecoveryEnv
 
 environment_map = {
-    'ICRA27Env': ICRA27Env,
+    'RecoveryEnv': RecoveryEnv,
 }
