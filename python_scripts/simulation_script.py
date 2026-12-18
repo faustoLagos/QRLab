@@ -139,7 +139,7 @@ def run_simulation(
                         projection_matrix=projection_matrix
                     )
 
-                    write_video_frame(video_stream=video_stream, frame=frame)
+                    write_video_frame(video_stream=video_stream, frame=frame, config=video_config)
 
                 obs[0][0] += 0.04
                 obs[0][1] -= 0.04
@@ -169,23 +169,25 @@ Policy Architecture: {policy.policy}
 #################################################################
 """)
 
-                    logger.log(
-                        drone=0,
-                        timestamp=i / test_env.CTRL_FREQ,
-                        state=np.hstack([obs2[0:3],
-                                         quaternion,
-                                         obs2[3:12],
-                                         clipped_rpm
-                                         ]),
-                        reward=reward,
-                        control=np.zeros(12)
-                        )
+                logger.log(
+                    drone=0,
+                    timestamp=i / test_env.CTRL_FREQ,
+                    state=np.hstack([obs2[0:3],
+                                    quaternion,
+                                    obs2[3:12],
+                                    clipped_rpm
+                    ]),
+                    reward=reward,
+                    control=np.zeros(12)
+                )
 
+                if gui:
                     test_env.render()
                     print(terminated)
                     sync(i, start, test_env.CTRL_TIMESTEP)
-                    if reset and terminated:
-                        obs, info = test_env.reset(seed=42, options={})
+
+                if reset and terminated:
+                    obs, info = test_env.reset(seed=42, options={})
 
     finally:
         test_env.close()
@@ -229,6 +231,7 @@ if __name__ == '__main__':
         help='Allow to save the trained data using csv and npy files'
         )
     parser.add_argument('--comment', default="", type=str, help="A comment to describe de simulation saved data")
+    parser.add_argument('--gui', default=True, type=str2bool, help="Shows the simulation GUI")
     parser.add_argument('--plot', default=False, type=str2bool, help="If are shown demo plots")
     parser.add_argument('--debug', default=False, type=str2bool, help="Prints debug information")
     parser.add_argument('--record-video', default=False, type=str2bool, help="Record simulation video")
@@ -266,7 +269,7 @@ if __name__ == '__main__':
         policy_path=args.policy_path,
         algorithm=args.algorithm,
         model=args.model,
-        gui=True,
+        gui=args.gui,
         record_video=args.record_video,
         simulation_length=args.simulation_length,
         reset=args.reset,
