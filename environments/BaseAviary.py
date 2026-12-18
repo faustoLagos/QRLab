@@ -77,22 +77,22 @@ class BaseAviary(gym.Env):
         self.URDF = self.DRONE_MODEL.value + ".urdf"
         self.URDF_PATH = self.ASSET_DIR / self.URDF
 
-        self.M,
-        self.L,
-        self.THRUST2WEIGHT_RATIO,
-        self.J,
-        self.J_INV,
-        self.KF,
-        self.KM,
-        self.COLLISION_H,
-        self.COLLISION_R,
-        self.COLLISION_Z_OFFSET,
-        self.MAX_SPEED_KMH,
-        self.GND_EFF_COEFF,
-        self.PROP_RADIUS,
-        self.DRAG_COEFF,
-        self.DW_COEFF_1,
-        self.DW_COEFF_2,
+        self.M, \
+        self.L, \
+        self.THRUST2WEIGHT_RATIO, \
+        self.J, \
+        self.J_INV, \
+        self.KF, \
+        self.KM, \
+        self.COLLISION_H, \
+        self.COLLISION_R, \
+        self.COLLISION_Z_OFFSET, \
+        self.MAX_SPEED_KMH, \
+        self.GND_EFF_COEFF, \
+        self.PROP_RADIUS, \
+        self.DRAG_COEFF, \
+        self.DW_COEFF_1, \
+        self.DW_COEFF_2, \
         self.DW_COEFF_3 = self._parseURDFParameters()
         print(
             f"""
