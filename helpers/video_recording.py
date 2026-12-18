@@ -38,7 +38,7 @@ def validate_video_config(config: VideoRecordingConfig, control_frequency: int) 
         raise ValueError(f"Video FPS must be between 1 and {control_frequency}.")
 
     if config.camera_distance <= 0:
-        raise ValueError("Field or vide must be between 0 and 180 degrees.")
+        raise ValueError("Camera distance must be positive.")
 
     if not 0 < config.field_of_view < 180:
         raise ValueError("Field of view must be between 0 and 180 degrees.")
@@ -179,7 +179,7 @@ def write_video_frame(video_stream: BinaryIO, frame: np.ndarray, config: VideoRe
 
     if frame.shape != expected_shape:
         raise ValueError(
-            f"Invalid video frame shape: {frame.shpae}. "
+            f"Invalid video frame shape: {frame.shape}. "
             f"Expected: {expected_shape}."
         )
 
