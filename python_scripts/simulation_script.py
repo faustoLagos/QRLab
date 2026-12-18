@@ -77,33 +77,30 @@ def run_simulation(
 
     policy = get_policy(model_map[algorithm], policy_path, model)
 
-    test_env = test_env(
-        initial_xyzs=np.array([[0.0, 0.0, 0.1]]),
-        initial_rpys=np.array([[0.0, 0.0, 0.0]]),
-        gui=gui,
-        action_space=ActionType('rpm'),
-    )
-
-    logger = Logger(
-        logging_freq_hz=int(test_env.CTRL_FREQ),
-        num_drones=1,
-        output_folder=policy_path,
-        colab=False
-    )
-
-    video_config = (video_config if video_config is not None else VideoRecordingConfig())
-
-    video_context = nullcontext(None)
-    video_path = None
-
-    if record_video:
-        validate_video_config(config=video_config, control_frequency=test_env.CTRL_FREQ)
-
-        video_path = create_video_path(policy_path)
-
-        video_context = open_video_stream(output_path=video_path, config=video_config)
-
     try:
+        test_env = test_env(
+            initial_xyzs=np.array([[0.0, 0.0, 0.1]]),
+            initial_rpys=np.array([[0.0, 0.0, 0.0]]),
+            gui=gui,
+            action_space=ActionType('rpm'),
+            )
+
+        logger = Logger(
+            logging_freq_hz=int(test_env.CTRL_FREQ),
+            num_drones=1,
+            output_folder=policy_path,
+            colab=False
+            )
+
+        video_config = (video_config if video_config is not None else VideoRecordingConfig())
+        video_context = nullcontext(None)
+        video_path = None
+
+        if record_video:
+            validate_video_config(config=video_config, control_frequency=test_env.CTRL_FREQ)
+            video_path = create_video_path(policy_path)
+            video_context = open_video_stream(output_path=video_path, config=video_config)
+
         obs, info = test_env.reset()
 
         simulation_seconds = simulation_length * test_env.CTRL_FREQ
@@ -243,9 +240,9 @@ if __name__ == '__main__':
     video_group.add_argument("--video-fps", type=int, default=30)
     video_group.add_argument("--camera-distance", type=float, default=2.0)
     video_group.add_argument("--camera-yaw", type=float, default=-30)
-    video_group.add_argument("--camera_pitch", type=float, default=-20)
-    video_group.add_argument("--camera_target", nargs=3, type=float, default=(0.0, 0.0, 0.5), metavar=("X", "Y", "Z"))
-    video_group.add_argument("--camera_fov", type=float, default=60.0)
+    video_group.add_argument("--camera-pitch", type=float, default=-20)
+    video_group.add_argument("--camera-target", nargs=3, type=float, default=(0.0, 0.0, 0.5), metavar=("X", "Y", "Z"))
+    video_group.add_argument("--camera-fov", type=float, default=60.0)
 
     args = parser.parse_args()
 
